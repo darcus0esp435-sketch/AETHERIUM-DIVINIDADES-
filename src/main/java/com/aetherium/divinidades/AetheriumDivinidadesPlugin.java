@@ -20,7 +20,7 @@ public final class AetheriumDivinidadesPlugin extends JavaPlugin {
         getServer().getServicesManager().register(DivinityPlayerEventBridge.class,eventBridge,this,ServicePriority.Normal);
         getServer().getServicesManager().register(DivinityWorldEventBridge.class,worldEventBridge,this,ServicePriority.Normal);
         getCommand("aediv").setExecutor(this::onDivinityCommand);
-        getLogger().info("AETHERIUM-DIVINIDADES 0.3.2 habilitado. La protección de Aevian está activa.");
+        getLogger().info("AETHERIUM-DIVINIDADES 0.3.3 habilitado. La protección de Aevian está activa.");
     }
     @Override public void onDisable(){if(worldEventBridge!=null)getServer().getServicesManager().unregister(DivinityWorldEventBridge.class,worldEventBridge);
         if(eventBridge!=null)getServer().getServicesManager().unregister(DivinityPlayerEventBridge.class,eventBridge);if(recoveryService!=null)recoveryService.save();if(relationships!=null)relationships.save();}
