@@ -3,6 +3,7 @@ package com.aetherium.divinidades;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.plugin.ServicePriority;
 
 public final class AetheriumDivinidadesPlugin extends JavaPlugin {
     private DivinityRecoveryService recoveryService;
@@ -16,10 +17,11 @@ public final class AetheriumDivinidadesPlugin extends JavaPlugin {
         conversations=new DivinityConversationService(this,relationships);conversations.load();
         eventBridge=new DivinityPlayerEventBridge(relationships);
         worldEventBridge=new DivinityWorldEventBridge(eventBridge);
+        getServer().getServicesManager().register(DivinityWorldEventBridge.class,worldEventBridge,this,ServicePriority.Normal);
         getCommand("aediv").setExecutor(this::onDivinityCommand);
         getLogger().info("AETHERIUM-DIVINIDADES 0.3.1 habilitado. La protección de Aevian está activa.");
     }
-    @Override public void onDisable(){if(recoveryService!=null)recoveryService.save();if(relationships!=null)relationships.save();}
+    @Override public void onDisable(){if(worldEventBridge!=null)getServer().getServicesManager().unregister(DivinityWorldEventBridge.class,worldEventBridge);if(recoveryService!=null)recoveryService.save();if(relationships!=null)relationships.save();}
     public DivinityRecoveryService recovery(){return recoveryService;}
     public DivinityConversationService conversations(){return conversations;}
     public DivinityRelationshipService relationships(){return relationships;}
