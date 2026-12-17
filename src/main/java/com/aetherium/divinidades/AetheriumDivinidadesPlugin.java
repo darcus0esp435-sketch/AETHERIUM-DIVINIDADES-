@@ -9,19 +9,22 @@ public final class AetheriumDivinidadesPlugin extends JavaPlugin {
     private DivinityConversationService conversations;
     private DivinityRelationshipService relationships;
     private DivinityPlayerEventBridge eventBridge;
+    private DivinityWorldEventBridge worldEventBridge;
     @Override public void onEnable(){
         saveDefaultConfig();recoveryService=new DivinityRecoveryService(this);recoveryService.load();
         relationships=new DivinityRelationshipService(this);relationships.load();
         conversations=new DivinityConversationService(this,relationships);conversations.load();
         eventBridge=new DivinityPlayerEventBridge(relationships);
+        worldEventBridge=new DivinityWorldEventBridge(eventBridge);
         getCommand("aediv").setExecutor(this::onDivinityCommand);
-        getLogger().info("AETHERIUM-DIVINIDADES 0.2.0 habilitado. La protección de Aevian está activa.");
+        getLogger().info("AETHERIUM-DIVINIDADES 0.3.1 habilitado. La protección de Aevian está activa.");
     }
     @Override public void onDisable(){if(recoveryService!=null)recoveryService.save();if(relationships!=null)relationships.save();}
     public DivinityRecoveryService recovery(){return recoveryService;}
     public DivinityConversationService conversations(){return conversations;}
     public DivinityRelationshipService relationships(){return relationships;}
     public DivinityPlayerEventBridge eventBridge(){return eventBridge;}
+    public DivinityWorldEventBridge worldEventBridge(){return worldEventBridge;}
 
     private boolean onDivinityCommand(CommandSender sender,Command command,String label,String[] args){
         if(!sender.hasPermission("aetherium.divinidades.admin")){sender.sendMessage("§cNo tienes permiso.");return true;}
