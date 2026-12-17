@@ -6,17 +6,23 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class AetheriumDivinidadesPlugin extends JavaPlugin {
     private DivinityRecoveryService recoveryService;
+    private DivinityConversationService conversations;
 
     @Override public void onEnable() {
         saveDefaultConfig();
         recoveryService = new DivinityRecoveryService(this);
         recoveryService.load();
+        conversations = new DivinityConversationService(this);
+        conversations.load();
         getCommand("aediv").setExecutor(this::onDivinityCommand);
         getLogger().info("AETHERIUM-DIVINIDADES 0.1.0 habilitado. La protección de Aevian está activa.");
     }
 
-    @Override public void onDisable() { if (recoveryService != null) recoveryService.save(); }
+    @Override public void onDisable() {
+        if (recoveryService != null) recoveryService.save();
+    }
     public DivinityRecoveryService recovery() { return recoveryService; }
+    public DivinityConversationService conversations() { return conversations; }
 
     private boolean onDivinityCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("aetherium.divinidades.admin")) { sender.sendMessage("§cNo tienes permiso."); return true; }
