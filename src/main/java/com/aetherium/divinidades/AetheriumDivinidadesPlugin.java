@@ -17,11 +17,13 @@ public final class AetheriumDivinidadesPlugin extends JavaPlugin {
         conversations=new DivinityConversationService(this,relationships);conversations.load();
         eventBridge=new DivinityPlayerEventBridge(relationships);
         worldEventBridge=new DivinityWorldEventBridge(eventBridge);
+        getServer().getServicesManager().register(DivinityPlayerEventBridge.class,eventBridge,this,ServicePriority.Normal);
         getServer().getServicesManager().register(DivinityWorldEventBridge.class,worldEventBridge,this,ServicePriority.Normal);
         getCommand("aediv").setExecutor(this::onDivinityCommand);
         getLogger().info("AETHERIUM-DIVINIDADES 0.3.2 habilitado. La protección de Aevian está activa.");
     }
-    @Override public void onDisable(){if(worldEventBridge!=null)getServer().getServicesManager().unregister(DivinityWorldEventBridge.class,worldEventBridge);if(recoveryService!=null)recoveryService.save();if(relationships!=null)relationships.save();}
+    @Override public void onDisable(){if(worldEventBridge!=null)getServer().getServicesManager().unregister(DivinityWorldEventBridge.class,worldEventBridge);
+        if(eventBridge!=null)getServer().getServicesManager().unregister(DivinityPlayerEventBridge.class,eventBridge);if(recoveryService!=null)recoveryService.save();if(relationships!=null)relationships.save();}
     public DivinityRecoveryService recovery(){return recoveryService;}
     public DivinityConversationService conversations(){return conversations;}
     public DivinityRelationshipService relationships(){return relationships;}
