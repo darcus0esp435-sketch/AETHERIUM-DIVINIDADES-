@@ -1,24 +1,44 @@
 package com.aetherium.divinidades;
 
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class AetheriumDivinidadesPlugin extends JavaPlugin {
     private DivinityRecoveryService recoveryService;
 
-    @Override
-    public void onEnable() {
+    @Override public void onEnable() {
         saveDefaultConfig();
-        this.recoveryService = new DivinityRecoveryService(this);
+        recoveryService = new DivinityRecoveryService(this);
         recoveryService.load();
+        getCommand("aediv").setExecutor(this::onDivinityCommand);
         getLogger().info("AETHERIUM-DIVINIDADES 0.1.0 habilitado. La protección de Aevian está activa.");
     }
 
-    @Override
-    public void onDisable() {
-        if (recoveryService != null) recoveryService.save();
-    }
+    @Override public void onDisable() { if (recoveryService != null) recoveryService.save(); }
+    public DivinityRecoveryService recovery() { return recoveryService; }
 
-    public DivinityRecoveryService recovery() {
-        return recoveryService;
+    private boolean onDivinityCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!sender.hasPermission("aetherium.divinidades.admin")) { sender.sendMessage("§cNo tienes permiso."); return true; }
+        if (args.length == 2 && args[0].equalsIgnoreCase("fall")) {
+            try {
+                var r = recoveryService.beginFall(args[1]);
+                sender.sendMessage("§dCaída Divina registrada para §e" + r.id() + "§d. Su esencia permanece protegida; no existe muerte definitiva.");
+                sender.sendMessage("§7Recuperación prevista: " + new java.util.Date(r.completesAt()));
+            } catch (RuntimeException ex) { sender.sendMessage("§c" + ex.getMessage()); }
+            return true;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("status")) {
+            var found = recoveryService.get(args[1]);
+            if (found.isEmpty()) sender.sendMessage("§7No hay estado de recuperación registrado para esa entidad.");
+            else {
+                var r = found.get();
+                long remaining = Math.max(0, (r.completesAt() - System.currentTimeMillis()) / 1000L);
+                sender.sendMessage("§d" + r.id() + " §7Estado: " + r.status() + " · Tiempo restante: " + remaining + "s");
+            }
+            return true;
+        }
+        sender.sendMessage("§eUso: /aediv fall <id> | /aediv status <id>");
+        return true;
     }
 }
