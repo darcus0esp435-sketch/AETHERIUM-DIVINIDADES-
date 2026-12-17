@@ -7,11 +7,14 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class AetheriumDivinidadesPlugin extends JavaPlugin {
     private DivinityRecoveryService recoveryService;
     private DivinityConversationService conversations;
+    private DivinityRelationshipService relationships;
 
     @Override public void onEnable() {
         saveDefaultConfig();
         recoveryService = new DivinityRecoveryService(this);
         recoveryService.load();
+        relationships = new DivinityRelationshipService(this);
+        relationships.load();
         conversations = new DivinityConversationService(this);
         conversations.load();
         getCommand("aediv").setExecutor(this::onDivinityCommand);
@@ -20,9 +23,11 @@ public final class AetheriumDivinidadesPlugin extends JavaPlugin {
 
     @Override public void onDisable() {
         if (recoveryService != null) recoveryService.save();
+        if (relationships != null) relationships.save();
     }
     public DivinityRecoveryService recovery() { return recoveryService; }
     public DivinityConversationService conversations() { return conversations; }
+    public DivinityRelationshipService relationships() { return relationships; }
 
     private boolean onDivinityCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("aetherium.divinidades.admin")) { sender.sendMessage("§cNo tienes permiso."); return true; }
@@ -32,6 +37,14 @@ public final class AetheriumDivinidadesPlugin extends JavaPlugin {
                 sender.sendMessage("§dCaída Divina registrada para §e" + r.id() + "§d. Su esencia permanece protegida; no existe muerte definitiva.");
                 sender.sendMessage("§7Recuperación prevista: " + new java.util.Date(r.completesAt()));
             } catch (RuntimeException ex) { sender.sendMessage("§c" + ex.getMessage()); }
+            return true;
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("relation")) {
+            try {
+                var relation = relationships.get(args[1], java.util.UUID.fromString(args[2]));
+                sender.sendMessage("§dRelación §7con §e" + args[1] + "§7: " + relation.values());
+                sender.sendMessage("§7Recuerdos registrados: §f" + relation.memories().size());
+            } catch (IllegalArgumentException ex) { sender.sendMessage("§cUUID inválido."); }
             return true;
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("status")) {
@@ -44,7 +57,7 @@ public final class AetheriumDivinidadesPlugin extends JavaPlugin {
             }
             return true;
         }
-        sender.sendMessage("§eUso: /aediv fall <id> | /aediv status <id>");
+        sender.sendMessage("§eUso: /aediv fall <id> | /aediv status <id> | /aediv relation <entidad> <uuid>");
         return true;
     }
 }
