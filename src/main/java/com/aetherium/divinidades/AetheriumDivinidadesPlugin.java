@@ -18,7 +18,7 @@ public final class AetheriumDivinidadesPlugin extends JavaPlugin {
         conversations = new DivinityConversationService(this);
         conversations.load();
         getCommand("aediv").setExecutor(this::onDivinityCommand);
-        getLogger().info("AETHERIUM-DIVINIDADES 0.1.0 habilitado. La protección de Aevian está activa.");
+        getLogger().info("AETHERIUM-DIVINIDADES 0.2.0 habilitado. La protección de Aevian está activa.");
     }
 
     @Override public void onDisable() {
