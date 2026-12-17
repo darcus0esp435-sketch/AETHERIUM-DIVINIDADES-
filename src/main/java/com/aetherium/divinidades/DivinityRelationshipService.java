@@ -72,6 +72,8 @@ public final class DivinityRelationshipService {
                                              Feeling feeling, int change) {
         if (entityId == null || entityId.isBlank() || playerId == null || event == null || feeling == null)
             throw new IllegalArgumentException("Relación y memoria incompletas.");
+        if (!entityId.equals(event.entityId()) || !playerId.equals(event.playerId()))
+            throw new IllegalArgumentException("El evento no coincide con la entidad y el jugador indicados.");
         String key = key(entityId, playerId);
         Relationship old = relationships.getOrDefault(key, new Relationship(Map.of(), List.of()));
         EnumMap<Feeling, Integer> scores = new EnumMap<>(Feeling.class);
