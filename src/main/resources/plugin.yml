@@ -1,13 +1,13 @@
 name: AETHERIUM-DIVINIDADES
-version: 0.1.0
+version: 0.3.3
 main: com.aetherium.divinidades.AetheriumDivinidadesPlugin
 api-version: '1.21'
 authors: [AETHERIUM]
-description: Sistema de divinidades, Caída Divina y protección de Aevian.
+description: Sistema de divinidades, memoria de acontecimientos y Caída Divina protegida por Aevian.
 commands:
   aediv:
     description: Consulta y administra el ciclo de Caída Divina.
-    usage: /aediv fall|status
+    usage: /aediv fall|status|relation
 permissions:
   aetherium.divinidades.admin:
     description: Permite administrar estados de recuperación divina.

@@ -21,14 +21,18 @@ public final class DivinityConversationService {
     private static final int MAX_MESSAGES_PER_THREAD = 200;
     private final JavaPlugin plugin;
     private final File file;
+    private final DivinityRelationshipService relationships;
     private final List<Message> publicDivineMessages = new ArrayList<>();
     private final Map<UUID, List<Message>> notifications = new HashMap<>();
     private final Map<String, List<Message>> privateThreads = new HashMap<>();
     private final Map<String, Invitation> invitations = new HashMap<>();
 
-    public DivinityConversationService(JavaPlugin plugin) {
+    public DivinityConversationService(JavaPlugin plugin) { this(plugin, null); }
+
+    public DivinityConversationService(JavaPlugin plugin, DivinityRelationshipService relationships) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "divinity-chat.yml");
+        this.relationships = relationships;
     }
 
     public synchronized void load() {
@@ -104,6 +108,7 @@ public final class DivinityConversationService {
         Invitation updated = new Invitation(old.id(), old.entityId(), old.playerId(),
                 accepted ? InvitationState.ACCEPTED : InvitationState.REJECTED, old.createdAt());
         invitations.put(invitationId, updated);
+        remember(old.entityId(), playerId, accepted ? "PRIVATE_INVITATION_ACCEPTED" : "PRIVATE_INVITATION_REJECTED", Map.of("invitation-id", invitationId));
         save();
         return updated;
     }
@@ -118,6 +123,7 @@ public final class DivinityConversationService {
         Message message = new Message(UUID.randomUUID().toString(), "PRIVATE", entityId, playerId,
                 SenderType.PLAYER, "Jugador", body, System.currentTimeMillis());
         append(privateThreads.computeIfAbsent(key, ignored -> new ArrayList<>()), message);
+        remember(entityId, playerId, "PRIVATE_PLAYER_MESSAGE", Map.of("message", body));
         save();
         return message;
     }
@@ -133,6 +139,7 @@ public final class DivinityConversationService {
         Message message = new Message(UUID.randomUUID().toString(), "PRIVATE", entityId, playerId,
                 SenderType.ENTITY, entityName, body, System.currentTimeMillis());
         append(privateThreads.computeIfAbsent(key, ignored -> new ArrayList<>()), message);
+        remember(entityId, playerId, "PRIVATE_ENTITY_MESSAGE", Map.of("message", body));
         save();
         return message;
     }
@@ -145,6 +152,14 @@ public final class DivinityConversationService {
     public synchronized List<Invitation> invitations(UUID playerId) {
         return invitations.values().stream().filter(i -> i.playerId().equals(playerId))
                 .sorted(Comparator.comparingLong(Invitation::createdAt)).collect(Collectors.toUnmodifiableList());
+    }
+
+    private void remember(String entityId, UUID playerId, String event, Map<String, String> details) {
+        if (relationships == null) return;
+        long now = System.currentTimeMillis();
+        relationships.record(entityId, playerId,
+                new DivinityRelationshipService.MemoryEvent(UUID.randomUUID().toString(), entityId, playerId, event, now, details),
+                DivinityRelationshipService.Feeling.RESPECT, 0);
     }
 
     private void loadMessages(ConfigurationSection root, List<Message> out) {
