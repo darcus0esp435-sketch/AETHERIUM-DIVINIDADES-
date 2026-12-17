@@ -1,0 +1,3 @@
+recovery:
+  initial-hours: 72
+  minimum-hours: 6
