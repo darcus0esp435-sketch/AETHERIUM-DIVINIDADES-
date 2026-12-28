@@ -1,7 +1,7 @@
 name: AETHERIUM-DIVINIDADES
 version: 0.3.3
 main: com.aetherium.divinidades.AetheriumDivinidadesPlugin
-api-version: '1.21'
+api-version: '26.4.1'
 authors: [AETHERIUM]
 description: Sistema de divinidades, memoria de acontecimientos y Caída Divina protegida por Aevian.
 commands:
