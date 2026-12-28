@@ -1,6 +1,6 @@
 # AETHERIUM-DIVINIDADES
 
-Plugin Paper 1.21.4 / Java 21 para la vida, memoria, relaciones y manifestaciones de las entidades divinas de AETHERIUM.
+Plugin Paper 26.4.1 / Java 25 para la vida, memoria, relaciones y manifestaciones de las entidades divinas de AETHERIUM.
 
 ## Reglas de mundo
 - Ninguna divinidad, constelación, entidad mítica, guardián o espíritu protegido puede morir definitivamente: Aevian protege su esencia.
@@ -18,4 +18,4 @@ Dioses/diosas, dioses demonio, dioses olvidados, constelaciones (dioses de otros
 Esta primera base implementa el ciclo seguro de Caída Divina y recuperación. Chat autónomo, memoria social, pactos, observación y conexión Fabric se incorporarán como módulos incrementales, sin simular cada entidad cada tick.
 
 ## Compilar
-JDK 21: `gradle clean test build`
+JDK 25: `gradle clean test build`
