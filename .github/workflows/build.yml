@@ -41,6 +41,12 @@ jobs:
           plugin_yml = Path("src/main/resources/plugin.yml")
           plugin_text = plugin_yml.read_text(encoding="utf-8")
           plugin_text = plugin_text.replace("version: 0.5.0", "version: 0.3.4", 1)
+          if "libraries:" not in plugin_text:
+              plugin_text = plugin_text.replace(
+                  "api-version: '1.21'\\n",
+                  "api-version: '1.21'\\nlibraries:\\n  - org.xerial:sqlite-jdbc:3.47.1.0\\n",
+                  1,
+              )
           plugin_yml.write_text(plugin_text, encoding="utf-8")
 
           main_java = Path("src/main/java/com/aetherium/divinidades/AetheriumDivinidadesPlugin.java")
