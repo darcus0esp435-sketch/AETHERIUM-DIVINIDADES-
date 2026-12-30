@@ -50,7 +50,7 @@ jobs:
                   "libraries:",
                   "  - org.xerial:sqlite-jdbc:3.47.1.0",
               ]
-              plugin_text = "\\n".join(lines) + "\\n"
+              plugin_text = "\n".join(lines) + "\n"
           plugin_yml.write_text(plugin_text, encoding="utf-8")
 
           main_java = Path("src/main/java/com/aetherium/divinidades/AetheriumDivinidadesPlugin.java")
