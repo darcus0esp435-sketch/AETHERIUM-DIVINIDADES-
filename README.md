@@ -15,7 +15,7 @@ Plugin Paper 1.21.4 / Java 21 para la vida, memoria, relaciones y manifestacione
 Dioses/diosas, dioses demonio, dioses olvidados, constelaciones (dioses de otros mundos), entidades míticas, semidioses, guardianes divinos y espíritus.
 
 ## Alcance técnico inicial
-Esta primera base implementa el ciclo seguro de Caída Divina y recuperación. Chat autónomo, memoria social, pactos, observación y conexión Fabric se incorporarán como módulos incrementales, sin simular cada entidad cada tick.
+Versión 0.5.0: divinidades autónomas con identidad, memoria persistente, emociones, relaciones, chat divino, observación y manifestaciones, pactos, favores, ofrendas y patrocinio, con motor de IA local opcional y protección de Aevian (ver `docs/UPDATE-0.4.0.md` y `docs/UPDATE-0.5.0.md`). La conexión con Fabric y con los demás módulos de AETHERIUM se hace por interfaces y eventos, sin simular cada entidad cada tick.
 
 ## Compilar
 JDK 21: `gradle clean test build`

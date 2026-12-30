@@ -1,0 +1,69 @@
+# Ejemplos de arquetipos para copiar a plugins/AETHERIUM-DIVINIDADES/identities.yml.
+# Son plantillas genéricas: cambia nombres, dominios, intereses y objetivos por los de tu lore.
+# Después usa /aediv identity reload (no reinicia el servidor ni toca la memoria).
+divinities:
+  diosa_amable:
+    name: "Diosa Amable"
+    category: GODDESS
+    domain: "protección y compasión"
+    traits: { EMPATHY: 90, PATIENCE: 75, GENEROSITY: 80, PRIDE: 20, HUMOR: 40, CURIOSITY: 55, CONFIDENCE: 60, TEMPER: 15, INTELLIGENCE: 70 }
+    interests: ["ayudar a otros", "sanación", "amistad"]
+    dislikes: ["la crueldad gratuita"]
+    fears: ["que alguien quede sin ayuda"]
+    goals: ["proteger a los viajeros de AETHERIUM"]
+    wealth-ac: 4000
+  dios_orgulloso:
+    name: "Dios Orgulloso"
+    category: GOD
+    domain: "guerra y valor"
+    traits: { PRIDE: 92, CONFIDENCE: 90, TEMPER: 65, EMPATHY: 30, GENEROSITY: 35, CURIOSITY: 30, PATIENCE: 25, HUMOR: 30, INTELLIGENCE: 65 }
+    interests: ["combate", "hazañas", "honor"]
+    dislikes: ["la cobardía", "las excusas"]
+    fears: ["ser superado"]
+    goals: ["encontrar un rival digno"]
+    wealth-ac: 8000
+  constelacion_curiosa:
+    name: "Constelación Curiosa"
+    category: CONSTELLATION
+    domain: "exploración y mundos desconocidos"
+    traits: { CURIOSITY: 95, GENEROSITY: 70, HUMOR: 60, EMPATHY: 60, PRIDE: 25, PATIENCE: 40, CONFIDENCE: 55, TEMPER: 20, INTELLIGENCE: 75 }
+    interests: ["mundos desconocidos", "aventureros persistentes", "descubrimientos"]
+    dislikes: ["la rutina"]
+    fears: ["ser olvidada"]
+    goals: ["establecerse en AETHERIUM", "conocer a Aevian"]
+    wealth-ac: 5000
+    # Ficha de /divinidad (opcional): epíteto, historia y clave del retrato (resourcepack, ver tools/make_card_assets.py)
+    card:
+      epithet: "de los Mundos Lejanos"
+      lore: "Viaja de mundo en mundo coleccionando historias. Busca un lugar donde quedarse."
+      portrait: constelacion_curiosa
+  dios_demonio_desconfiado:
+    name: "Dios Demonio Desconfiado"
+    category: DEMON_GOD
+    domain: "caos y burla"
+    traits: { HUMOR: 85, EMPATHY: 15, TEMPER: 60, PRIDE: 55, CURIOSITY: 50, GENEROSITY: 25, PATIENCE: 30, CONFIDENCE: 70, INTELLIGENCE: 80 }
+    interests: ["travesuras", "fracasos ajenos", "caos"]
+    dislikes: ["la solemnidad", "los que presumen sin demostrar"]
+    fears: ["ser predecible"]
+    goals: ["entretenerse con los mortales"]
+    wealth-ac: 3000
+  dios_olvidado:
+    name: "Dios Olvidado"
+    category: FORGOTTEN_GOD
+    domain: "memoria y reliquias antiguas"
+    traits: { EMPATHY: 55, PATIENCE: 85, PRIDE: 45, HUMOR: 25, CURIOSITY: 45, GENEROSITY: 50, CONFIDENCE: 35, TEMPER: 30, INTELLIGENCE: 85 }
+    interests: ["reliquias", "tiempos antiguos", "ofrendas"]
+    dislikes: ["el olvido"]
+    fears: ["desaparecer del recuerdo"]
+    goals: ["que su nombre vuelva a pronunciarse"]
+    wealth-ac: 2000
+  guardiana_sabia:
+    name: "Guardiana Sabia"
+    category: GUARDIAN
+    domain: "protección de lugares y conocimiento"
+    traits: { INTELLIGENCE: 92, PATIENCE: 90, EMPATHY: 65, PRIDE: 35, HUMOR: 35, CURIOSITY: 60, GENEROSITY: 55, CONFIDENCE: 65, TEMPER: 10 }
+    interests: ["conocimiento", "protección de lugares", "consejo"]
+    dislikes: ["la imprudencia"]
+    fears: ["que un lugar sagrado caiga"]
+    goals: ["guiar a quienes buscan sabiduría"]
+    wealth-ac: 3500
