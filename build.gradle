@@ -1,7 +1,7 @@
 plugins { id 'java' }
 
 group = 'com.aetherium'
-version = '0.3.4'
+version = '0.3.5'
 
 repositories {
     mavenCentral()
@@ -9,13 +9,13 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
-    testImplementation 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
+    compileOnly 'io.papermc.paper:paper-api:26.4.1.build.+'
+    testImplementation 'io.papermc.paper:paper-api:26.4.1.build.+'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testRuntimeOnly 'org.xerial:sqlite-jdbc:3.47.1.0'
 }
 
-java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
-tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21 }
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25 }
 test { useJUnitPlatform() }
