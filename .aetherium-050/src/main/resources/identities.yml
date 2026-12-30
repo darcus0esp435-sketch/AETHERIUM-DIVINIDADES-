@@ -1,0 +1,23 @@
+# Identidades de las divinidades de AETHERIUM. Cada entrada es la base de su personalidad.
+# Categorías: GOD, GODDESS, DEMON_GOD, DEMON_GODDESS, FORGOTTEN_GOD, CONSTELLATION,
+#             MYTHICAL_ENTITY, DEMIGOD, GUARDIAN, SPIRIT
+# Rasgos (0-100, por defecto 50): INTELLIGENCE, CURIOSITY, PATIENCE, PRIDE, EMPATHY,
+#             HUMOR, CONFIDENCE, GENEROSITY, TEMPER
+# El id usa minúsculas, números y los signos _ . : -
+#
+# divinities:
+#   ejemplo_constelacion:
+#     name: "Nombre visible"
+#     category: CONSTELLATION
+#     domain: "exploración"
+#     traits: { CURIOSITY: 90, PRIDE: 30, GENEROSITY: 70 }
+#     interests: ["mundos desconocidos", "aventureros persistentes"]
+#     dislikes: ["la arrogancia sin hazañas"]
+#     fears: ["ser olvidada"]
+#     goals: ["establecerse en AETHERIUM"]
+#     wealth-ac: 5000
+#     card:                    # opcional: ficha de /divinidad
+#       epithet: "de los Mundos Lejanos"
+#       lore: "Historia breve que se muestra en la ficha."
+#       portrait: ejemplo_constelacion   # archivo tools/portraits_src/<clave>.png
+divinities: {}

@@ -1,0 +1,1 @@
+Pon aqui los retratos de las divinidades (un PNG por divinidad; el nombre del archivo es la clave de card.portrait).

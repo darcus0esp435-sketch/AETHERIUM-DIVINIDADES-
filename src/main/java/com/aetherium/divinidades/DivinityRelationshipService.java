@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.function.Consumer;
 
 /** Persistent relationship memory; it never changes Aevian's protection against permanent death. */
 public final class DivinityRelationshipService {
@@ -27,6 +28,7 @@ public final class DivinityRelationshipService {
     private final JavaPlugin plugin;
     private final File file;
     private final Map<String, Relationship> relationships = new HashMap<>();
+    private volatile Consumer<MemoryEvent> memorySink;
 
     public DivinityRelationshipService(JavaPlugin plugin) {
         this.plugin = Objects.requireNonNull(plugin);
@@ -85,7 +87,22 @@ public final class DivinityRelationshipService {
         Relationship updated = new Relationship(scores, memories);
         relationships.put(key, updated);
         save();
+        Consumer<MemoryEvent> sink = memorySink;
+        if (sink != null) {
+            try { sink.accept(event); }
+            catch (RuntimeException ex) { plugin.getLogger().warning("No se pudo enviar el recuerdo a la memoria persistente: " + ex.getMessage()); }
+        }
         return updated;
+    }
+
+    /** Receptor opcional de cada recuerdo nuevo (la memoria persistente). Pasar null lo desactiva. */
+    public void setMemorySink(Consumer<MemoryEvent> sink) { this.memorySink = sink; }
+
+    /** Todos los recuerdos cargados, para migrarlos a la base de datos. */
+    public synchronized List<MemoryEvent> allMemories() {
+        List<MemoryEvent> out = new ArrayList<>();
+        for (Relationship r : relationships.values()) out.addAll(r.memories());
+        return out;
     }
 
     public synchronized Relationship get(String entityId, UUID playerId) {

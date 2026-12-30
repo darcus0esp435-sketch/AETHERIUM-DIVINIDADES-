@@ -1,0 +1,48 @@
+name: AETHERIUM-DIVINIDADES
+version: 0.5.0
+main: com.aetherium.divinidades.AetheriumDivinidadesPlugin
+api-version: '1.21'
+authors: [AETHERIUM]
+description: Divinidades autónomas con memoria, emociones, relaciones, pactos y patrocinio, protegidas por Aevian.
+commands:
+  aediv:
+    description: Administración de las divinidades de AETHERIUM.
+    usage: /aediv fall|status|relation|identity|memory|mind|goals|relations|events|autonomy|ai|task-reset|perf|manifest-test|pact|favor-done|sponsor|favorability|chat-status
+  divpact:
+    description: Pactos que te ofrecen las divinidades.
+    usage: /divpact list|info|accept|reject|counter
+  divfavor:
+    description: Favores que te piden las divinidades.
+    usage: /divfavor list|accept|decline
+  divoffer:
+    description: Ofrece el objeto que llevas en la mano a una divinidad.
+    usage: /divoffer <divinidad> [cantidad]
+  divclaim:
+    description: Reclama los regalos divinos pendientes.
+    usage: /divclaim
+  divchat:
+    description: Lee las conversaciones públicas de las divinidades.
+    usage: /divchat [cantidad]
+  divnotify:
+    description: Configura las manifestaciones divinas que recibes.
+    usage: /divnotify on|off|mute|unmute
+  divinidad:
+    description: Abre la ficha de una divinidad que conoces.
+    usage: /divinidad [id]
+    aliases: [divcard]
+  divaviso:
+    description: Abre el aviso pendiente de una divinidad (regalo o propuesta).
+    usage: /divaviso
+  divinvite:
+    description: Invitaciones de las divinidades para hablar en privado.
+    usage: /divinvite list|accept|reject
+  divmsg:
+    description: Mensajes privados con una divinidad (tras aceptar su invitación).
+    usage: /divmsg <divinidad> <mensaje> | /divmsg history <divinidad> [n]
+permissions:
+  aetherium.divinidades.admin:
+    description: Permite administrar divinidades, memoria, IA, pactos y patrocinio.
+    default: op
+  aetherium.divinidades.chat.read:
+    description: Permite leer el chat público de las divinidades.
+    default: op

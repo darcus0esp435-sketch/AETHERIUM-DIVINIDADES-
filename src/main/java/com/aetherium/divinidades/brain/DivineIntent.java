@@ -1,0 +1,6 @@
+package com.aetherium.divinidades.brain;
+
+public enum DivineIntent {
+    STAY_SILENT, CHAT_WITH_DIVINITY, OBSERVE_PLAYER, SPONSOR_PLAYER, PROPOSE_PACT,
+    VISIT_WORLD, REMINISCE, HOST_MEETING, SHARE_DISCOVERY
+}

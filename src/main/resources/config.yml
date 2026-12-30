@@ -1,3 +1,87 @@
 recovery:
   initial-hours: 72
   minimum-hours: 6
+memory:
+  enabled: true
+  database-file: divine-memory.db
+  backup-directory: backups
+  consolidate-after-days: 7
+  consolidation-interval-minutes: 60
+  min-episodes-to-consolidate: 20
+  keep-importance-at-least: 7
+  auto-backup: true            # respaldo diario de la base de datos (auto-*.db en backup-directory)
+  auto-backup-keep: 7
+# Motor de IA local. Es opcional: si no está disponible, las divinidades usan sus decisiones y frases locales.
+ai:
+  enabled: true
+  provider: ollama            # ollama | llamacpp
+  url: http://127.0.0.1:11434 # llama.cpp suele usar http://127.0.0.1:8080
+  model: llama3.2:3b          # cualquier modelo abierto cuantizado que tengas instalado
+  temperature: 0.8
+  timeout-seconds: 30
+  max-concurrent: 1           # inferencias simultáneas (mantenlo bajo en servidores pequeños)
+  queue-capacity: 32
+  max-prompt-chars: 6000
+  max-response-chars: 600
+  cache-entries: 128
+  cache-ttl-seconds: 600
+  failures-before-offline: 3
+  retry-backoff-seconds: 15
+  max-backoff-seconds: 300
+emotions:
+  half-life-minutes: 120
+interest:
+  decay-per-day: 1.0
+# Avisos de manifestación divina. El título dura stay + fades (por defecto 100 ticks = 5 s).
+manifest:
+  enabled: true
+  chat-copy: true
+  min-interval-seconds: 120
+  max-per-hour: 6
+  sound: "minecraft:block.amethyst_block.chime"
+  reward-sound: "minecraft:entity.player.levelup"
+  title:
+    enabled: true
+    fade-in-ticks: 5
+    stay-ticks: 90
+    fade-out-ticks: 5
+social:
+  tick-seconds: 30
+  max-active-conversations: 2
+  start-cooldown-seconds: 90
+  min-turn-delay-seconds: 15
+  max-turn-delay-seconds: 60
+  min-turns: 3
+  max-turns: 5
+  silence-rest-minutes: 10
+  max-line-chars: 280
+  keep-chat-days: 30             # transcripciones cerradas más antiguas se eliminan; los recuerdos resumidos se conservan
+  broadcast-to-authorized: false  # true: los jugadores con aetherium.divinidades.chat.read ven el chat público en vivo
+private-chat:
+  reply-delay-ticks: 40
+pacts:
+  autonomous-proposals: true
+sponsorship:
+  enabled: true
+  reveal-names: true
+  require-acceptance: true       # true: el regalo se ofrece en una ventana y solo se entrega si el jugador lo acepta
+  budget-regen-fraction-per-day: 0.1
+  pair-cooldown-hours: 6
+  max-per-player-per-day: 3
+  max-per-entity-per-day: 5
+  max-reward-ac: 2000
+  recurring:
+    enabled: true
+    interval-hours: 48
+    max-total: 5
+    max-per-entity: 3
+# Ficha de divinidad (/divinidad): sello y estigma
+card:
+  seal-cooldown-days: 7
+  stigma-cooldown-hours: 24
+  stigma-seconds: 300
+  renew-days: 14
+# Avisos con ventana (regalos y propuestas de servicio): aceptar o rechazar
+notices:
+  auto-open: true       # abre la ventana sola si el jugador no tiene otra abierta; si no, usa /divaviso
+  expire-hours: 48      # un aviso sin respuesta caduca sin consecuencias
