@@ -19,6 +19,35 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.12.1'
+      - name: Integrate 0.5.0 source into 0.3.4
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          archive = Path("AETHERIUM-DIVINIDADES-0.5.0-src.zip")
+          if not archive.is_file():
+              raise SystemExit("No se encontró el ZIP fuente 0.5.0.")
+
+          with ZipFile(archive) as source:
+              source.extractall(".aetherium-050")
+          extracted = Path(".aetherium-050/src")
+          if not extracted.is_dir():
+              raise SystemExit("El ZIP no contiene src/.")
+
+          import shutil
+          shutil.copytree(extracted, Path("src"), dirs_exist_ok=True)
+
+          plugin_yml = Path("src/main/resources/plugin.yml")
+          plugin_text = plugin_yml.read_text(encoding="utf-8")
+          plugin_text = plugin_text.replace("version: 0.5.0", "version: 0.3.4", 1)
+          plugin_yml.write_text(plugin_text, encoding="utf-8")
+
+          main_java = Path("src/main/java/com/aetherium/divinidades/AetheriumDivinidadesPlugin.java")
+          main_text = main_java.read_text(encoding="utf-8")
+          main_text = main_text.replace("AETHERIUM-DIVINIDADES 0.5.0 habilitado", "AETHERIUM-DIVINIDADES 0.3.4 habilitado")
+          main_java.write_text(main_text, encoding="utf-8")
+          PY
       - name: Build and test
         run: gradle clean test build --no-daemon
       - name: Upload plugin JAR
