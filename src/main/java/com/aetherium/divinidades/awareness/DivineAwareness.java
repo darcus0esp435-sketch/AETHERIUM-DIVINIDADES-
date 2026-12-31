@@ -14,6 +14,7 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 /**
@@ -35,6 +36,7 @@ public final class DivineAwareness {
     private final Random random;
     private final Logger log;
     private final List<ObservationListener> listeners = new CopyOnWriteArrayList<>();
+    private final List<Consumer<Observation>> globalListeners = new CopyOnWriteArrayList<>();
 
     public DivineAwareness(DivineMemoryStore db, DivineIdentityRegistry identities, InterestTracker interest,
                            EmotionService emotions, Predicate<String> isActive, Random random, Logger log) throws SQLException {
@@ -53,10 +55,17 @@ public final class DivineAwareness {
 
     public void addListener(ObservationListener listener) { listeners.add(listener); }
 
+    /** Receptor de cada acontecimiento, incluso si ninguna divinidad lo atiende. */
+    public void addGlobalListener(Consumer<Observation> listener) { globalListeners.add(listener); }
+
     public InterestTracker interest() { return interest; }
 
     /** Procesa un acontecimiento. Seguro de llamar desde un hilo asíncrono. */
     public void observe(Observation obs) {
+        for (Consumer<Observation> listener : globalListeners) {
+            try { listener.accept(obs); }
+            catch (RuntimeException ex) { log.warning("Error en receptor global de observaciones: " + ex.getMessage()); }
+        }
         for (DivineProfile profile : identities.all()) {
             try {
                 if (!isActive.test(profile.id())) continue;
