@@ -35,6 +35,20 @@ public final class NoticeText {
         return seen.isEmpty() ? offer : seen + " " + offer;
     }
 
+    /** Mensaje de un favor pedido por la divinidad. */
+    public static String favor(DivineProfile p, String description, long days) {
+        String ask = switch (LocalLineGenerator.styleOf(p)) {
+            case PROUD -> "Te encargo algo digno de tu valor:";
+            case CURIOUS -> "Tengo curiosidad por algo y tú puedes ayudarme:";
+            case GENTLE -> "¿Podrías hacerme un favor?";
+            case MOCKING -> "Me debes una diversión. Cumple esto:";
+            case NOSTALGIC -> "Hace tiempo alguien me ayudó así. ¿Lo harías tú?";
+            case WISE -> "Hay algo que convendría hacer:";
+            case PLAIN -> "Necesito que me ayudes:";
+        };
+        return ask + " " + description + " Tienes " + days + " días.";
+    }
+
     private static String seen(String reason) {
         if (reason == null) return "";
         int colon = reason.indexOf(':');
