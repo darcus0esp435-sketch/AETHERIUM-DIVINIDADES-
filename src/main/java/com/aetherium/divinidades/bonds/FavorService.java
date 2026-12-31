@@ -104,6 +104,11 @@ public final class FavorService {
         return done;
     }
 
+    /** Caduca un favor que el jugador no aceptó porque su aviso venció; no aplica penalización. */
+    public boolean expireUnaccepted(String id) throws SQLException {
+        return db.update("UPDATE favors SET status='EXPIRED' WHERE id=? AND status='PENDING'", id) == 1;
+    }
+
     public int expireDue(long now) throws SQLException {
         List<Favor> due = db.query("SELECT id, entity_id, player_id, kind, description, status, created_at, deadline FROM favors "
                 + "WHERE status IN ('PENDING','ACCEPTED') AND deadline>0 AND deadline<=?", FavorService::map, now);
