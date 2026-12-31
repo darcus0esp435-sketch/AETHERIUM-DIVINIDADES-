@@ -6,15 +6,12 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          ref: ${{ github.ref_name }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,87 +19,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.1.0'
-      - name: Apply 0.5.0 patch without replacing the 26.4.1 build configuration
-        run: |
-          PATCH="aetherium-divinidades-0.5.0 (1).patch"
-          test -s "$PATCH"
-          git apply --3way --index \
-            --exclude='.github/workflows/build.yml' \
-            --exclude='build.gradle' \
-            --exclude='src/main/java/com/aetherium/divinidades/AetheriumDivinidadesPlugin.java' \
-            --exclude='src/main/resources/plugin.yml' \
-            "$PATCH"
-      - name: Overlay the complete 0.5.0 source archive
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile
-          import shutil
-          archive = Path("AETHERIUM-DIVINIDADES-0.5.0-src.zip")
-          if not archive.is_file():
-              raise SystemExit("Falta AETHERIUM-DIVINIDADES-0.5.0-src.zip")
-          with ZipFile(archive) as source:
-              source.extractall(".aetherium-050")
-          extracted = Path(".aetherium-050/src")
-          if not extracted.is_dir():
-              raise SystemExit("El archivo fuente 0.5.0 no contiene src/")
-          shutil.copytree(extracted, Path("src"), dirs_exist_ok=True)
-          PY
-      - name: Set release version 0.3.6 and target Paper 26.4.1 / Java 25
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          build = Path("build.gradle")
-          text = build.read_text(encoding="utf-8")
-          text = re.sub(r"(?m)^version = ['\"][^'\"]+['\"]", "version = '0.3.6'", text, count=1)
-          text = text.replace("1.21.4-R0.1-SNAPSHOT", "26.4.1.build.+")
-          text = text.replace("JavaLanguageVersion.of(21)", "JavaLanguageVersion.of(25)")
-          text = text.replace("options.release = 21", "options.release = 25")
-          if "paper-api:26.4.1.build.+" not in text or "JavaLanguageVersion.of(25)" not in text:
-              raise SystemExit("Configuración de compilación incorrecta: se exige Paper 26.4.1 y Java 25")
-          build.write_text(text, encoding="utf-8")
-
-          plugin = Path("src/main/resources/plugin.yml")
-          p = plugin.read_text(encoding="utf-8")
-          p = re.sub(r"(?m)^version: .+$", "version: 0.3.6", p, count=1)
-          p = re.sub(r"(?m)^api-version: .+$", "api-version: '26.4.1'", p, count=1)
-          if "org.xerial:sqlite-jdbc:3.47.1.0" not in p:
-              p = p.replace("api-version: '26.4.1'", "api-version: '26.4.1'\nlibraries:\n  - org.xerial:sqlite-jdbc:3.47.1.0", 1)
-          plugin.write_text(p, encoding="utf-8")
-
-          main = Path("src/main/java/com/aetherium/divinidades/AetheriumDivinidadesPlugin.java")
-          m = main.read_text(encoding="utf-8").replace("AETHERIUM-DIVINIDADES 0.5.0 habilitado", "AETHERIUM-DIVINIDADES 0.3.6 habilitado")
-          main.write_text(m, encoding="utf-8")
-          PY
       - name: Build and run all tests
         run: gradle clean test build --no-daemon
-      - name: Package resource pack
-        if: hashFiles('resourcepack/pack.mcmeta') != ''
-        run: cd resourcepack && zip -r ../AETHERIUM-DIVINIDADES-0.3.6-resourcepack.zip .
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: AETHERIUM-DIVINIDADES-0.3.6-Paper-26.4.1-Java-25
+          name: AETHERIUM-DIVINIDADES-0.3.7-Paper-26.4.1-Java-25
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
-      - name: Upload resource pack
-        if: hashFiles('AETHERIUM-DIVINIDADES-0.3.6-resourcepack.zip') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: AETHERIUM-DIVINIDADES-0.3.6-resourcepack
-          path: AETHERIUM-DIVINIDADES-0.3.6-resourcepack.zip
-          if-no-files-found: error
-          retention-days: 30
-      - name: Commit integrated source after successful tests
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No source changes to commit."
-          else
-            git commit -m "feat: integrate autonomous divinities as 0.3.6 [skip ci]"
-            git push origin HEAD:refs/heads/feature/divinidades-0.3.6-autonomous-patch
-          fi
