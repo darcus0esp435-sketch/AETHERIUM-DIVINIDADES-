@@ -1,5 +1,5 @@
 name: AETHERIUM-DIVINIDADES
-version: 0.3.6
+version: 0.3.7
 main: com.aetherium.divinidades.AetheriumDivinidadesPlugin
 api-version: '26.4.1'
 libraries:
@@ -33,7 +33,7 @@ commands:
     usage: /divinidad [id]
     aliases: [divcard]
   divaviso:
-    description: Abre el aviso pendiente de una divinidad (regalo o propuesta).
+    description: Abre el aviso pendiente de una divinidad (regalo, propuesta o favor).
     usage: /divaviso
   divinvite:
     description: Invitaciones de las divinidades para hablar en privado.
