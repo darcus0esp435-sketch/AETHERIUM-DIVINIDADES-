@@ -1,6 +1,7 @@
 package com.aetherium.divinidades.notice;
 
 import com.aetherium.divinidades.bonds.FavorKind;
+import com.aetherium.divinidades.bonds.FavorService;
 import com.aetherium.divinidades.bonds.FavorabilityService;
 import com.aetherium.divinidades.bonds.PactService;
 import com.aetherium.divinidades.bonds.PactTerms;
@@ -36,14 +37,15 @@ public final class NoticeService {
     private final PactService pacts;
     private final FavorabilityService favor;
     private final BudgetService budget;
+    private final FavorService favors;
     private final long ttlMillis;
     private volatile Consumer<String> deliver = tx -> { };
     private volatile Consumer<Notice> presenter = n -> { };
 
     public NoticeService(DivineMemoryStore db, DivineIdentityRegistry identities, TransactionLedger ledger, PactService pacts,
-                         FavorabilityService favor, BudgetService budget, long ttlMillis) throws SQLException {
+                         FavorabilityService favor, BudgetService budget, FavorService favors, long ttlMillis) throws SQLException {
         this.db = db; this.identities = identities; this.ledger = ledger; this.pacts = pacts; this.favor = favor;
-        this.budget = budget; this.ttlMillis = ttlMillis;
+        this.budget = budget; this.favors = favors; this.ttlMillis = ttlMillis;
         db.update("CREATE TABLE IF NOT EXISTS notices(id TEXT PRIMARY KEY, entity_id TEXT NOT NULL, player_id TEXT NOT NULL, kind TEXT NOT NULL, "
                 + "title TEXT NOT NULL, message TEXT NOT NULL, payload TEXT NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL, "
                 + "expires_at INTEGER NOT NULL, resolved_at INTEGER NOT NULL DEFAULT 0)");
@@ -69,6 +71,11 @@ public final class NoticeService {
         return insert(p.id(), player, Notice.Kind.PACT, "Propuesta de servicio", NoticeText.pact(p, terms), pactId, now);
     }
 
+    /** Presenta al jugador un favor ya registrado por la divinidad. */
+    public Notice createFavorOffer(DivineProfile p, UUID player, FavorService.Favor favor, long days, long now) throws SQLException {
+        return insert(p.id(), player, Notice.Kind.FAVOR, "Un favor", NoticeText.favor(p, favor.description(), days), favor.id(), now);
+    }
+
     private Notice insert(String entityId, UUID player, Notice.Kind kind, String title, String message, String payload, long now) throws SQLException {
         String id = UUID.randomUUID().toString();
         db.update("INSERT INTO notices(id, entity_id, player_id, kind, title, message, payload, status, created_at, expires_at) VALUES(?,?,?,?,?,?,?,'PENDING',?,?)",
@@ -89,6 +96,7 @@ public final class NoticeService {
             return switch (n.kind()) {
                 case GIFT -> accept ? acceptGift(n, now) : rejectGift(n, now, true);
                 case PACT -> answerPact(n, player, accept, now);
+                case FAVOR -> answerFavor(n, player, accept, now);
             };
         } catch (SQLException | RuntimeException ex) {
             db.update("UPDATE notices SET status='PENDING', resolved_at=0 WHERE id=?", noticeId); // la acción falló: sigue pendiente
@@ -123,6 +131,15 @@ public final class NoticeService {
         pacts.respond(n.payload(), player.toString(), accept, now);
         return new Result(List.of(accept ? "§aHas sellado un pacto. Se recordará quién lo cumpla y quién lo traicione."
                 : "§7Has rechazado la propuesta. No tienes ninguna obligación."));
+    }
+
+    private Result answerFavor(Notice n, UUID player, boolean accept, long now) throws SQLException {
+        if (accept) {
+            favors.accept(n.payload(), player, now);
+            return new Result(List.of("§aHas aceptado el favor. Cuando lo cumplas, la divinidad lo recordará."));
+        }
+        favors.decline(n.payload(), player, now);
+        return new Result(List.of("§7Has rechazado el favor. No ocurre nada más."));
     }
 
     /** Caduca los avisos sin respuesta. Un regalo caducado se cancela y devuelve su coste; una propuesta de pacto sigue disponible en la ficha. */
