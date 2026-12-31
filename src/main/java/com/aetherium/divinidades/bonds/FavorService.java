@@ -1,12 +1,15 @@
 package com.aetherium.divinidades.bonds;
 
 import com.aetherium.divinidades.awareness.InterestLevel;
+import com.aetherium.divinidades.awareness.ObservationType;
 import com.aetherium.divinidades.identity.DivineProfile;
 import com.aetherium.divinidades.identity.Trait;
 import com.aetherium.divinidades.memory.DivineMemoryStore;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -77,6 +80,28 @@ public final class FavorService {
         favorability.record(f.entityId(), f.playerId(), FavorKind.FAVOR_DONE, 1.0, "Favor cumplido", now);
         db.addEpisode(f.entityId(), f.playerId().toString(), "FAVOR", "Cumplió mi favor: " + f.description(), 7, now, null);
         return byId(id).orElseThrow();
+    }
+
+    /** Acontecimientos reales con los que se da por cumplido cada tipo de favor. */
+    public static Set<ObservationType> completedBy(Kind kind) {
+        return switch (kind) {
+            case INVESTIGATE -> Set.of(ObservationType.DISCOVERED_PLACE, ObservationType.EXPLORED_WORLD, ObservationType.RIFT_PARTICIPATION);
+            case HELP_ENTITY -> Set.of(ObservationType.HELPED_OTHERS);
+            case JOIN_EXPEDITION -> Set.of(ObservationType.BOSS_DEFEATED, ObservationType.FACED_SUPERIOR);
+            case PROTECT_PLACE -> Set.of(ObservationType.SURVIVED_DANGER);
+            case DELIVER_MESSAGE, RECOVER_ITEM, INTERCEDE, SPECIAL_OPPORTUNITY -> Set.of();
+        };
+    }
+
+    /** Cumple únicamente favores aceptados cuyo hecho correspondiente fue observado por el servidor. */
+    public List<Favor> completeMatching(UUID player, ObservationType type, long now) throws SQLException {
+        List<Favor> done = new ArrayList<>();
+        for (Favor f : forPlayer(player, 50)) {
+            if (f.status() != Status.ACCEPTED || !completedBy(f.kind()).contains(type)) continue;
+            try { done.add(complete(f.id(), now)); }
+            catch (IllegalStateException alreadyDone) { /* otro proceso lo completó antes */ }
+        }
+        return done;
     }
 
     public int expireDue(long now) throws SQLException {
