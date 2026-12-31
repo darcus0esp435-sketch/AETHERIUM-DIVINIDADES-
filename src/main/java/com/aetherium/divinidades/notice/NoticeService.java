@@ -148,6 +148,7 @@ public final class NoticeService {
         for (Notice notice : db.query("SELECT " + COLUMNS + " FROM notices WHERE status='PENDING' AND expires_at<=?", NoticeService::map, now)) {
             if (db.update("UPDATE notices SET status='EXPIRED', resolved_at=? WHERE id=? AND status='PENDING'", now, notice.id()) != 1) continue;
             if (notice.kind() == Notice.Kind.GIFT) rejectGift(notice, now, false);
+            if (notice.kind() == Notice.Kind.FAVOR) favors.expireUnaccepted(notice.payload());
             n++;
         }
         return n;
