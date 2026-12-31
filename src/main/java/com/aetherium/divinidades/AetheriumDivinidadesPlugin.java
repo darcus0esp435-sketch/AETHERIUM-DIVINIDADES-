@@ -13,6 +13,7 @@ import com.aetherium.divinidades.awareness.Observation;
 import com.aetherium.divinidades.awareness.ObservationType;
 import com.aetherium.divinidades.awareness.WorldEventListener;
 import com.aetherium.divinidades.bonds.FavorService;
+import com.aetherium.divinidades.bonds.FavorProposer;
 import com.aetherium.divinidades.bonds.FavorabilityService;
 import com.aetherium.divinidades.bonds.OfferingService;
 import com.aetherium.divinidades.bonds.PactProposer;
@@ -102,7 +103,7 @@ public final class AetheriumDivinidadesPlugin extends JavaPlugin {
         manager.register(DivineIdentityRegistry.class, identities, this, ServicePriority.Normal);
         getCommand("aediv").setExecutor(this::onDivinityCommand);
         registerPlayerCommands();
-        getLogger().info("AETHERIUM-DIVINIDADES 0.3.6 habilitado. La protección de Aevian está activa. Identidades: " + identityCount
+        getLogger().info("AETHERIUM-DIVINIDADES 0.3.7 habilitado. La protección de Aevian está activa. Identidades: " + identityCount
                 + ". Memoria persistente: " + (memoryStore != null ? "activa" : "desactivada")
                 + ". Vida autónoma: " + (services != null ? "activa" : "desactivada")
                 + ". Motor de IA: " + (aiHolder.engine() != null ? aiHolder.engine().stats().provider() : "desactivado (decisiones locales)") + ".");
@@ -195,9 +196,25 @@ public final class AetheriumDivinidadesPlugin extends JavaPlugin {
         PlayerNotifications notifications = new PlayerNotifications(state);
         NotificationGate gate = new NotificationGate(c.getLong("manifest.min-interval-seconds", 120) * 1000L, c.getInt("manifest.max-per-hour", 6));
         ManifestationService manifest = new ManifestationService(this, store, display, gate, notifications, identities, random);
-        NoticeService notices = new NoticeService(store, identities, ledger, pacts, favorability, budget, c.getLong("notices.expire-hours", 48) * 3_600_000L);
+        NoticeService notices = new NoticeService(store, identities, ledger, pacts, favorability, budget, favors, c.getLong("notices.expire-hours", 48) * 3_600_000L);
         SponsorshipService sponsorship = new SponsorshipService(this, store, budget, ledger, protection, display, identities, interest, random, notices);
         PactProposer proposer = new PactProposer(this, store, state, pacts, favorability, notices, random);
+        FavorProposer favorProposer = new FavorProposer(this, favorability, favors, notices, random);
+        awareness.addListener(favorProposer);
+        // Los favores aceptados se cumplen únicamente cuando el servidor registra el hecho correspondiente.
+        awareness.addGlobalListener(obs -> {
+            try {
+                for (FavorService.Favor done : favors.completeMatching(obs.playerId(), obs.type(), obs.at())) {
+                    String who = identities.get(done.entityId()).map(DivineProfile::displayName).orElse("Una divinidad");
+                    getServer().getScheduler().runTask(this, () -> {
+                        var online = getServer().getPlayer(obs.playerId());
+                        if (online != null) online.sendMessage("§aHas cumplido el favor de §e" + who + "§a: " + done.description());
+                    });
+                }
+            } catch (SQLException | RuntimeException ex) {
+                getLogger().warning("Favores cumplidos: " + ex.getMessage());
+            }
+        });
         notices.setDeliver(sponsorship::deliver);
         noticeUi = new NoticeInventory(this, notices, identities);
         notices.setPresenter(noticeUi::present);
