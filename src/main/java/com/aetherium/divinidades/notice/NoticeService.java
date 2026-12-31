@@ -52,6 +52,12 @@ public final class NoticeService {
         db.update("CREATE INDEX IF NOT EXISTS idx_notices_player ON notices(player_id, status)");
     }
 
+    /** Constructor compatible con integraciones anteriores que todavía no inyectan FavorService. */
+    public NoticeService(DivineMemoryStore db, DivineIdentityRegistry identities, TransactionLedger ledger, PactService pacts,
+                         FavorabilityService favor, BudgetService budget, long ttlMillis) throws SQLException {
+        this(db, identities, ledger, pacts, favor, budget, new FavorService(db, favor), ttlMillis);
+    }
+
     /** Qué hacer para entregar un regalo aceptado (normalmente SponsorshipService.deliver). */
     public void setDeliver(Consumer<String> deliver) { this.deliver = deliver; }
     /** Cómo se muestra un aviso nuevo al jugador (normalmente abrir la ventana). */
