@@ -19,3 +19,5 @@ Versión 0.5.0: divinidades autónomas con identidad, memoria persistente, emoci
 
 ## Compilar
 JDK 21: `gradle clean test build`
+
+> Integración del parche 0.5.0: el workflow de esta rama aplica el código fuente completo, conserva la versión del plugin en 0.3.6 y valida Paper 26.4.1 con Java 25 antes de publicar el artefacto.
