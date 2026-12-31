@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 0.3.7 — Favores autónomos solicitados por las divinidades
+- Integra la funcionalidad del parche 0.6.0 sobre la base 0.3.6.
+- Las divinidades proponen favores según dominio, personalidad, interés y favorabilidad.
+- Añade avisos para aceptar o rechazar propuestas.
+- La finalización se valida con acontecimientos observados por el servidor; el jugador no puede declararla por sí mismo.
+- Los avisos no respondidos caducan sin penalización y cierran el favor pendiente.
+- Configuración `favors.autonomous` y `favors.deadline-days`.
+
 ## 0.5.0 — Divinidades autónomas
 - Emociones con decaimiento, grafo de relaciones entre divinidades y objetivos persistentes.
 - Motor de decisión local por utilidad (personalidad + ánimo + contexto), con el silencio como opción válida.
