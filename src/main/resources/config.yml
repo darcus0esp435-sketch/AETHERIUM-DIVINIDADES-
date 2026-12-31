@@ -85,3 +85,8 @@ card:
 notices:
   auto-open: true       # abre la ventana sola si el jugador no tiene otra abierta; si no, usa /divaviso
   expire-hours: 48      # un aviso sin respuesta caduca sin consecuencias
+
+# Favores que las divinidades piden por su cuenta
+favors:
+  autonomous: true
+  deadline-days: 7
